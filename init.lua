@@ -239,6 +239,18 @@ vim.opt.expandtab = true -- Convert tabs to spaces
   -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
   -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
 
+vim.api.nvim_create_user_command('DiffOrig', function()
+      local scratch_buffer = vim.api.nvim_create_buf(false, true)
+      local current_ft = vim.bo.filetype
+      vim.cmd('vertical sbuffer' .. scratch_buffer)
+      vim.bo[scratch_buffer].filetype = current_ft
+      vim.cmd('read ++edit #') -- load contents of previous buffer into scratch_buffer
+      vim.cmd.normal('1G"_d_') -- delete extra newline at top of scratch_buffer without overriding register
+      vim.cmd.diffthis() -- scratch_buffer
+      vim.cmd.wincmd('p')
+      vim.cmd.diffthis() -- current buffer
+end, {})
+
   -- [[ Basic Autocommands ]]
   --  See `:help lua-guide-autocommands`
 
@@ -691,7 +703,9 @@ do
       --  See `:help lsp-config` for information about keys and how to configure
       ---@type table<string, vim.lsp.Config>
       local servers = {
-        clangd = {},
+        clangd = {
+          cmd = { "clangd", "--log=error", "--background-index" },
+        },
         -- gopls = {},
         -- pyright = {},
         -- rust_analyzer = {},
@@ -983,3 +997,19 @@ end
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
+
+-- Leave snippet engine when leaving line 
+function leave_snippet()
+    if
+        ((vim.v.event.old_mode == 's' and vim.v.event.new_mode == 'n') or vim.v.event.old_mode == 'i')
+        and require('luasnip').session.current_nodes[vim.api.nvim_get_current_buf()]
+        and not require('luasnip').session.jump_active
+    then
+        require('luasnip').unlink_current()
+    end
+end
+
+-- stop snippets when you leave to normal mode
+vim.api.nvim_command([[
+    autocmd ModeChanged * lua leave_snippet()
+]])
