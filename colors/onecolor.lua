@@ -1,22 +1,24 @@
-
 local colors = {
     -- Background
-    background = "#12191b",
+    background = "#081923",
 
     -- Primary text
     text       = "#d0b892",
     keyword_hi = "#e6d5c5",
 
-    -- Syntax accents
+    -- Syntax
     primitive  = "#d58853",
     string     = "#86c47b",
-    comment    = "#707a76",
-    type       = "#65aaa5",
+    comment    = "#71838a",
+    type       = "#66D9EF",
 
     -- UI
-    highlight  = "#202d2d",
-    line_fg    = "#64736e",
+    highlight  = "#142b35",
+    selection  = "#1e526d",
+    word_match = "#1a3039",
+    line_fg    = "#526b75",
 }
+
 
 -- Reset highlights
 vim.cmd("highlight clear")
@@ -53,6 +55,23 @@ set_groups({
 -- Cursor and line numbers
 set(0, "CursorLine", {
     bg = colors.highlight,
+})
+
+-- Word references (LSP)
+-- Subtle distinction from the cursor line.
+
+set_groups({
+    "LspReferenceText",
+    "LspReferenceRead",
+    "LspReferenceWrite",
+
+    -- Common plugin highlight groups
+    "CurrentWord",
+    "CursorWord",
+    "MiniCursorword",
+    "MiniCursorwordCurrent",
+}, {
+    bg = colors.word_match,
 })
 
 set_groups({
@@ -94,10 +113,23 @@ set(0, "Visual", {
     bg = colors.highlight,
 })
 
+
+-- Visual selection: prominent blue
+set(0, "Visual", {
+    fg = colors.keyword_hi,
+    bg = colors.selection,
+})
+
+-- Matching brackets
+set(0, "MatchParen", {
+    fg = colors.keyword_hi,
+    bg = colors.highlight,
+})
+
 -- Search
 set(0, "Search", {
     fg = colors.keyword_hi,
-    bg = colors.highlight,
+    bg = colors.selection,
 })
 
 set(0, "IncSearch", {
@@ -105,8 +137,8 @@ set(0, "IncSearch", {
     bg = colors.primitive,
 })
 
-set(0, "MatchParen", {
-    fg = colors.keyword_hi,
+-- Color column
+set(0, "ColorColumn", {
     bg = colors.highlight,
 })
 
